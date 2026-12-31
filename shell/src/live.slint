@@ -1,0 +1,26 @@
+export component Channels inherits Window {
+ default-font-family: "Noto Sans CJK SC";
+ background: #0c1928;
+ in property <[string]> names;
+ in property <int> selected;
+ in property <int> offset;
+ in property <string> title-text;
+ in property <string> group;
+ in property <int> count;
+ Rectangle {background:@linear-gradient(90deg,#101c30,#123b4b);}
+ Text{x:100px;y:84px;text:"肥牛直播";color:white;font-size:46px;font-weight:700;}
+ Text{x:100px;y:172px;text:"全部频道    ·    "+root.count;color:#afc1d9;font-size:27px;}
+ for name[i] in names: Rectangle{
+  x:96px;y:244px+i*90px;width:712px;height:78px;
+  border-radius:20px;background:i + root.offset == root.selected ? #e8f5ff : #ffffff0d;
+  Text{x:26px;width:80px;text:root.offset+i+1;color:i + root.offset == root.selected ? #136891 : #93abc4;font-size:26px;}
+  Text{x:116px;width:568px;text:name;color:i + root.offset == root.selected ? #0c1e34 : white;font-weight:600;font-size:30px;overflow:elide;}
+ }
+ Rectangle{x:905px;y:248px;width:896px;height:575px;background:#071e2a88;border-width:1px;border-color:#9fe7fc40;border-radius:38px;
+ Text{x:62px;y:80px;text:root.group;color:#79eed9;font-size:30px;}
+ Text{x:62px;y:180px;width:778px;text:root.title-text;color:white;font-weight:700;font-size:56px;overflow:elide;}
+ if root.count>0: Rectangle{x:62px;y:395px;width:240px;height:80px;border-radius:40px;background:#18bca6;
+ Text{text:"确定播放";color:white;font-size:30px;font-weight:600;horizontal-alignment:center;}}
+ }
+ Text{x:100px;y:967px;text:"上下选择       左右翻页       返回桌面";color:#bdcce1;font-size:26px;}
+}

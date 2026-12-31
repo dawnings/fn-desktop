@@ -1,0 +1,8 @@
+#!/bin/bash
+args=()
+for arg in "$@"; do
+ case "$arg" in --target=*|-lgcc_s|-Wl,--as-needed) continue ;; esac
+ args+=("$arg")
+done
+if [[ -n ${FN_COMPOSITOR_LIBS:-} ]]; then args+=("-L$FN_COMPOSITOR_LIBS");fi
+exec zig cc -target x86_64-linux-gnu.2.35 -lunwind "${args[@]}"

@@ -1,0 +1,14 @@
+{
+  ".url": {
+    "fn-desktop-live.main": {
+      "title": "肥牛直播",
+      "icon": "images/icon_{0}.png",
+      "type": "iframe",
+      "protocol": "",
+      "gatewayPrefix": "/app/fn-desktop-live",
+      "gatewaySocket": "app.sock",
+      "url": "/app/fn-desktop-live/",
+      "allUsers": false
+    }
+  }
+}

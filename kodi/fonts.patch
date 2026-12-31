@@ -1,0 +1,11 @@
+--- a/xbmc/guilib/GUIFontManager.cpp
++++ b/xbmc/guilib/GUIFontManager.cpp
+@@ -505,7 +505,7 @@
+     XMLUtils::GetString(fontNode, "filename", fileName);
+     GetStyle(fontNode, iStyle);
+ 
+-    if (!fontName.empty() && URIUtils::HasExtension(fileName, ".ttf"))
++    if (!fontName.empty() && (URIUtils::HasExtension(fileName, ".ttf") || URIUtils::HasExtension(fileName, ".ttc")))
+     {
+       //! @todo Why do we tolower() this shit?
+       std::string strFontFileName = fileName;

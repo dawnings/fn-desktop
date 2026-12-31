@@ -1,0 +1,6 @@
+[
+ {"id":"film","management":true,"name":"肥牛影视","mode":"fullscreen","window":11201},
+ {"id":"live","management":true,"name":"肥牛直播","mode":"fullscreen","window":11203},
+ {"id":"files","name":"肥牛文件管理器","mode":"fullscreen","window":11200},
+ {"id":"settings","name":"设置","mode":"fullscreen","window":10004}
+]

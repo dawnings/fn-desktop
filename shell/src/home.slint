@@ -1,0 +1,76 @@
+export struct Tile { title: string, icon: image, tint: color }
+export component Home inherits Window {
+    title: "肥牛桌面";
+    in property <string> font-name: "Noto Sans CJK SC";
+    default-font-family: root.font-name;
+    background: #111923;
+    in property <image> wallpaper;
+    in property <[Tile]> tiles;
+    in property <string> clock;
+    in property <string> date;
+    in property <int> selected;
+    in property <int> count;
+    in property <int> first;
+    in property <bool> solid;
+    in property <string> message;
+
+    in property <string> panel;
+    in property <[string]> rows;
+    in property <int> cursor;
+    callback nav(int);
+    private property <length> u: min(self.width / 1920, self.height / 1080);
+    forward-focus: keys;
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.UpArrow { root.nav(-10); return accept; }
+            if event.text == Key.DownArrow { root.nav(10); return accept; }
+            if event.text == Key.Home { root.nav(-100); return accept; }
+            if event.text == Key.LeftArrow { root.nav(-1); return accept; }
+            if event.text == Key.RightArrow { root.nav(1); return accept; }
+            if event.text == Key.Return { root.nav(0); return accept; }
+            if event.text == Key.Escape { root.nav(-99); return accept; }
+            return reject;
+        }
+    }
+    if !solid : Image { source: root.wallpaper; image-fit: cover; }
+    Rectangle { background: @linear-gradient(180deg,#07142850,#08132b13,#091831ce,#071224f0); }
+    Rectangle {
+        width: 1920 * root.u; height: 1080 * root.u;
+        x: (parent.width - self.width)/2; y: (parent.height - self.height)/2;
+        Text { x: 100*root.u; y: 72*root.u; text: "肥牛桌面"; font-size: 36*root.u; font-weight: 700; color: white; }
+        Text { x: 96*root.u; y: 180*root.u; text: root.clock; font-size: 154*root.u; font-weight: 500; color: white; }
+        Text { x: 105*root.u; y: 378*root.u; text: root.date; font-size: 32*root.u; color: #f1f5fc; }
+        Text { x: 100*root.u; y: 600*root.u; text: "我的应用"; font-size: 34*root.u; font-weight: 600; color: white; }
+        Text { x: 1550*root.u; width: 270*root.u; horizontal-alignment: right; y: 606*root.u; text: root.count > 0 ? "\{root.selected + 1}   /   \{root.count}" : ""; font-size: 26*root.u; color: #deeaff; }
+        for tile[i] in root.tiles : Rectangle {
+            private property <bool> active: root.selected == root.first + i;
+            x: (100 + i * 349)*root.u; y: (active ? 686 : 696)*root.u;
+            width: 322*root.u; height: 181*root.u;
+            border-radius: 32*root.u;
+            border-width: (active ? 4 : 1.5)*root.u;
+            border-color: active ? white : #ffffff66;
+            background: root.solid ? #28374a : tile.tint;
+            animate y { duration: 150ms; easing: ease-out; }
+            Image { x: 127*root.u; y: 32*root.u; width: 68*root.u; height: 68*root.u; source: tile.icon; image-fit: contain; }
+            Text { x: 12*root.u; width: parent.width - 24*root.u; y: 114*root.u; horizontal-alignment: center; overflow: elide; color: white; font-size: 29*root.u; font-weight: 600; text: tile.title; }
+            TouchArea { clicked => { root.nav(100 + i); } }
+        }
+        if root.count == 0 : Text { x: 100*root.u; y: 760*root.u; text: "暂无可用应用"; color: white; font-size: 30*root.u; }
+        Text { x: 100*root.u; y: 960*root.u; text: root.message == "" ? "左右选择      确定打开" : root.message; color: #cad6ea; font-size: 26*root.u; }
+    }
+
+
+    if panel!="": Rectangle{
+        background:#071325e8;
+        Rectangle{width:1060*root.u;height:844*root.u;x:(parent.width - self.width)/2;y:(parent.height - self.height)/2;
+            background:#14263bee;border-width:1px;border-color:#ffffff40;border-radius:42*root.u;
+            Text{x:60*root.u;y:55*root.u;text:root.panel;color:white;font-size:42*root.u;font-weight:700;}
+            for row[i] in root.rows: Rectangle{
+                x:50*root.u;y:(152+i*98)*root.u;width:960*root.u;height:86*root.u;
+                background:root.cursor==i ? white : #ffffff0f;border-radius:20*root.u;
+                Text{x:30*root.u;width:890*root.u;color:root.cursor==i ? #0b1f38 : white;font-size:30*root.u;text:row;overflow:elide;}
+            }
+            Text{x:62*root.u;y:760*root.u;text:"上下选择       确定打开       返回桌面";font-size:26*root.u;color:#b8cde7;}
+        }
+    }
+}

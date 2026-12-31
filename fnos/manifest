@@ -1,0 +1,12 @@
+appname=fn-desktop
+version=0.6.0-1
+display_name=肥牛桌面
+desc=社区开发版。使用定制 Kodi 播放共享媒体，需要 Wayland 输出会话和兼容运行库。
+platform=arm
+source=thirdparty
+maintainer=fn-desktop community
+desktop_uidir=ui
+desktop_applaunchname=fn-desktop.main
+ctl_stop=true
+checkport=false
+disable_authorization_path=false

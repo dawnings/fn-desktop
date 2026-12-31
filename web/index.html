@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>肥牛桌面</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>
+<body>
+<header><strong><span data-i="screen"></span>肥牛桌面</strong><span id="connection">读取中</span><button data-page="settings" data-i="gear" aria-label="设置"></button></header>
+<main>
+<aside>
+<div class="row"><h2>遥控器</h2><button id="keyboard" data-i="keyboard" aria-label="遥控键盘"></button><button id="expand" aria-label="展开遥控器" data-i="expand"></button></div>
+<div class="pad">
+<button data-do="Up" data-i="up" aria-label="上"></button>
+<button data-do="Left" data-i="left" aria-label="左"></button>
+<button data-do="Select">确定</button>
+<button data-do="Right" data-i="right" aria-label="右"></button>
+<button data-do="Down" data-i="down" aria-label="下"></button>
+</div>
+<div class="keys"><button data-do="Back" data-i="back" aria-label="返回"></button><button data-do="Home" data-i="home" aria-label="主页"></button></div>
+<div class="keys" id="transport" hidden><button data-do="rewind">−10s</button><button data-do="toggle" aria-label="播放"></button><button data-do="forward">+10s</button></div>
+<div class="keys volume"><button data-do="quieter" aria-label="减小音量">−</button><input id="volume" type="range" aria-label="音量" min="0" max="100"><button data-do="louder" aria-label="增大音量">+</button></div>
+</aside>
+<article>
+<section id="home">
+<div class="hero"><img id="art" alt="" hidden><div class="now"><svg class="tv-art" viewBox="0 0 180 128" aria-hidden="true"><rect x="9" y="10" width="162" height="94" rx="10"/><path d="M66 117h48M90 105v12"/><path class="play-mark" d="M80 39v36l30-18Z"/></svg><small id="state">正在连接播放器</small><h1 id="title">肥牛桌面</h1>
+</div><progress hidden max="100"></progress><div class="row" id="playing" hidden><span id="elapsed"></span><button data-do="stop">结束播放</button></div></div>
+<section id="apps"><h2>桌面应用</h2><div id="appList"></div></section>
+<div class="cards">
+<button data-page="screen"><span data-i="screen"></span><div>显示输出<small id="visual">—</small></div></button>
+<button data-page="sound"><span data-i="sound"></span><div>声音<small id="soundValue">—</small></div></button>
+<button data-page="bluetooth"><span data-i="bluetooth"></span><div>蓝牙外设<small id="btValue">正在检测</small></div></button>
+<button data-page="network"><span data-i="network"></span><div>网络<small id="netValue">正在检测</small></div></button>
+<button data-page="manage"><span data-i="apps"></span><div>应用管理<small id="appValue">应用与投放</small></div></button>
+<button data-page="diagnostics"><span data-i="pulse"></span><div>系统诊断<small>状态与诊断报告</small></div></button>
+</div>
+</section>
+<section id="detail" hidden>
+<div class="row"><button data-page="home" data-i="left" aria-label="返回首页"></button><h2></h2></div>
+<div id="body"></div>
+</section>
+</article></main>
+<dialog id="typing" aria-labelledby="typing-title">
+<div class="row"><h2 id="typing-title">遥控键盘</h2><button id="dismiss" aria-label="关闭键盘">×</button></div>
+<label for="draft">替换电视当前输入框的内容</label>
+<textarea id="draft" rows="4" maxlength="2048" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入或粘贴文字"></textarea>
+<div id="notice" role="status"></div>
+<div class="keys"><button id="put">填写</button><button id="commit">填写并确认</button></div>
+</dialog>
+<div role="alert" hidden></div>
+</body></html>

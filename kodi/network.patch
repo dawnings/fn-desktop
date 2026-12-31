@@ -1,0 +1,136 @@
+--- a/xbmc/network/NetworkServices.cpp
++++ b/xbmc/network/NetworkServices.cpp
+@@ -7,6 +7,7 @@
+  */
+ 
+ #include "NetworkServices.h"
++#include <cstdlib>
+ 
+ #include "ServiceBroker.h"
+ #include "dialogs/GUIDialogKaiToast.h"
+@@ -545,6 +546,8 @@
+ 
+ void CNetworkServices::Start()
+ {
++  if (std::getenv("FN_PLAYER_SOCKET"))
++    return;
+   StartZeroconf();
+   if (m_settings->GetBool(CSettings::SETTING_SERVICES_UPNP))
+     StartUPnP();
+@@ -667,6 +670,8 @@
+ 
+ bool CNetworkServices::StartWebserver()
+ {
++  if (std::getenv("FN_PLAYER_SOCKET"))
++    return false;
+ #ifdef HAS_WEB_SERVER
+   if (!CServiceBroker::GetNetwork().IsAvailable())
+     return false;
+@@ -755,6 +760,8 @@
+ 
+ bool CNetworkServices::StartAirPlayServer()
+ {
++  if (std::getenv("FN_PLAYER_SOCKET"))
++    return false;
+   if (!m_settings->GetBool(CSettings::SETTING_SERVICES_AIRPLAYVIDEOSUPPORT))
+     return true;
+ 
+@@ -820,6 +827,8 @@
+ 
+ bool CNetworkServices::StartAirTunesServer()
+ {
++  if (std::getenv("FN_PLAYER_SOCKET"))
++    return false;
+ #ifdef HAS_AIRTUNES
+   if (!CServiceBroker::GetNetwork().IsAvailable() || !m_settings->GetBool(CSettings::SETTING_SERVICES_AIRPLAY))
+     return false;
+@@ -862,6 +871,8 @@
+ 
+ bool CNetworkServices::StartJSONRPCServer()
+ {
++  if (std::getenv("FN_PLAYER_SOCKET"))
++    return false;
+   if (!m_settings->GetBool(CSettings::SETTING_SERVICES_ESENABLED))
+     return false;
+ 
+@@ -906,6 +917,8 @@
+ 
+ bool CNetworkServices::StartEventServer()
+ {
++  if (std::getenv("FN_PLAYER_SOCKET"))
++    return false;
+   if (!m_settings->GetBool(CSettings::SETTING_SERVICES_ESENABLED))
+     return false;
+ 
+@@ -981,6 +994,8 @@
+ 
+ bool CNetworkServices::StartUPnP()
+ {
++  if (std::getenv("FN_PLAYER_SOCKET"))
++    return false;
+   bool ret = false;
+ #ifdef HAS_UPNP
+   ret |= StartUPnPClient();
+@@ -1018,6 +1033,8 @@
+ 
+ bool CNetworkServices::StartUPnPClient()
+ {
++  if (std::getenv("FN_PLAYER_SOCKET"))
++    return false;
+ #ifdef HAS_UPNP
+   if (!m_settings->GetBool(CSettings::SETTING_SERVICES_UPNP))
+     return false;
+@@ -1053,6 +1070,8 @@
+ 
+ bool CNetworkServices::StartUPnPController()
+ {
++  if (std::getenv("FN_PLAYER_SOCKET"))
++    return false;
+ #ifdef HAS_UPNP
+   if (!m_settings->GetBool(CSettings::SETTING_SERVICES_UPNPCONTROLLER) ||
+       !m_settings->GetBool(CSettings::SETTING_SERVICES_UPNPSERVER) ||
+@@ -1090,6 +1109,8 @@
+ 
+ bool CNetworkServices::StartUPnPRenderer()
+ {
++  if (std::getenv("FN_PLAYER_SOCKET"))
++    return false;
+ #ifdef HAS_UPNP
+   if (!m_settings->GetBool(CSettings::SETTING_SERVICES_UPNPRENDERER) ||
+       !m_settings->GetBool(CSettings::SETTING_SERVICES_UPNP))
+@@ -1125,6 +1146,8 @@
+ 
+ bool CNetworkServices::StartUPnPServer()
+ {
++  if (std::getenv("FN_PLAYER_SOCKET"))
++    return false;
+ #ifdef HAS_UPNP
+   if (!m_settings->GetBool(CSettings::SETTING_SERVICES_UPNPSERVER) ||
+       !m_settings->GetBool(CSettings::SETTING_SERVICES_UPNP))
+@@ -1162,6 +1185,8 @@
+ 
+ bool CNetworkServices::StartRss()
+ {
++  if (std::getenv("FN_PLAYER_SOCKET"))
++    return false;
+   if (IsRssRunning())
+     return true;
+ 
+@@ -1185,6 +1210,8 @@
+ 
+ bool CNetworkServices::StartZeroconf()
+ {
++  if (std::getenv("FN_PLAYER_SOCKET"))
++    return false;
+ #ifdef HAS_ZEROCONF
+   if (!m_settings->GetBool(CSettings::SETTING_SERVICES_ZEROCONF))
+     return false;
+@@ -1222,6 +1249,8 @@
+ 
+ bool CNetworkServices::StartWSDiscovery()
+ {
++  if (std::getenv("FN_PLAYER_SOCKET"))
++    return false;
+ #if defined(HAS_FILESYSTEM_SMB)
+   if (!m_settings->GetBool(CSettings::SETTING_SERVICES_WSDISCOVERY))
+     return false;

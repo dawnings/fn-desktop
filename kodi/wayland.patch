@@ -1,0 +1,35 @@
+--- a/xbmc/windowing/wayland/WinSystemWaylandEGLContextGLES.cpp
++++ b/xbmc/windowing/wayland/WinSystemWaylandEGLContextGLES.cpp
+@@ -7,6 +7,7 @@
+  */
+ 
+ #include "WinSystemWaylandEGLContextGLES.h"
++#include <cstdlib>
+ 
+ #include "OptionalsReg.h"
+ #include "cores/RetroPlayer/process/RPProcessInfo.h"
+@@ -50,14 +51,17 @@
+   RETRO::CRPProcessInfo::RegisterRendererFactory(new RETRO::CRendererFactoryDMA);
+   RETRO::CRPProcessInfo::RegisterRendererFactory(new RETRO::CRendererFactoryOpenGLES);
+ 
+-  bool general, deepColor;
+-  m_vaapiProxy.reset(WAYLAND::VaapiProxyCreate());
+-  WAYLAND::VaapiProxyConfig(m_vaapiProxy.get(), GetConnection()->GetDisplay(),
+-                            m_eglContext.GetEGLDisplay());
+-  WAYLAND::VAAPIRegisterRenderGLES(m_vaapiProxy.get(), general, deepColor);
+-  if (general)
++  if (std::getenv("FN_DISABLE_VAAPI") == nullptr)
+   {
+-    WAYLAND::VAAPIRegister(m_vaapiProxy.get(), deepColor);
++    bool general, deepColor;
++    m_vaapiProxy.reset(WAYLAND::VaapiProxyCreate());
++    WAYLAND::VaapiProxyConfig(m_vaapiProxy.get(), GetConnection()->GetDisplay(),
++                              m_eglContext.GetEGLDisplay());
++    WAYLAND::VAAPIRegisterRenderGLES(m_vaapiProxy.get(), general, deepColor);
++    if (general)
++    {
++      WAYLAND::VAAPIRegister(m_vaapiProxy.get(), deepColor);
++    }
+   }
+ 
+   CBufferObjectFactory::ClearBufferObjects();

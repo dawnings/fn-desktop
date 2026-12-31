@@ -1,0 +1,25 @@
+<window>
+ <defaultcontrol always="true">9000</defaultcontrol>
+ <backgroundcolor>FF09142B</backgroundcolor>
+ <controls>
+<control type="image"><left>0</left><top>0</top><width>1920</width><height>1080</height><texture colordiffuse="FFFFFFFF">special://skin/fnui/dusk.png</texture></control>
+<control type="label"><left>98</left><top>72</top><width>520</width><height>70</height><font>font37</font><textcolor>FFFFFFFF</textcolor><align>left</align><aligny>center</aligny><label>[B]肥牛桌面[/B]</label></control>
+<control type="label"><left>1320</left><top>72</top><width>501</width><height>70</height><visible>![System.IdleTime(120) + !Player.HasMedia]</visible><font>font32</font><textcolor>FFFFFFFF</textcolor><align>right</align><aligny>center</aligny><label>$INFO[System.Date(mm月dd日)]     $INFO[System.Time(hh:mm)]</label></control>
+<control type="label"><left>102</left><top>395</top><width>1140</width><height>120</height><visible>![System.IdleTime(120) + !Player.HasMedia]</visible><font>font60</font><textcolor>FFFFFFFF</textcolor><align>left</align><aligny>center</aligny><label>[B]$INFO[Container(9000).ListItem.Label][/B]</label><scroll>true</scroll><scrollout>false</scrollout></control>
+<control type="label"><left>106</left><top>520</top><width>1220</width><height>66</height><visible>![System.IdleTime(120) + !Player.HasMedia]</visible><font>font14</font><textcolor>FFDFE9FC</textcolor><align>left</align><aligny>center</aligny><label>$INFO[Container(9000).ListItem.Label2]</label></control>
+<control type="label"><left>106</left><top>620</top><width>1200</width><height>62</height><visible>Player.HasMedia</visible><font>font13</font><textcolor>FFFFFFFF</textcolor><align>left</align><aligny>center</aligny><label>$INFO[Player.Title,正在播放  ]</label><scroll>true</scroll><scrollout>false</scrollout></control>
+<control type="fixedlist" id="9000">
+<left>85</left><top>710</top><width>1720</width><height>288</height><orientation>horizontal</orientation><focusposition>0</focusposition><movement>6</movement>
+<itemlayout width="245" height="288">
+<control type="image"><left>42</left><top>29</top><width>160</width><height>160</height><texture colordiffuse="FFFFFFFF">$INFO[ListItem.Thumb]</texture></control>
+<control type="label"><left>4</left><top>222</top><width>236</width><height>64</height><font>font14</font><textcolor>FFCFDCF5</textcolor><align>center</align><aligny>center</aligny><label>$INFO[ListItem.Label]</label></control>
+</itemlayout>
+<focusedlayout width="245" height="288">
+<control type="image"><left>19</left><top>6</top><width>206</width><height>206</height><texture colordiffuse="FFFFFFFF">special://skin/fnui/tile.png</texture></control>
+<control type="image"><left>28</left><top>15</top><width>188</width><height>188</height><texture colordiffuse="FFFFFFFF">$INFO[ListItem.Thumb]</texture></control>
+<control type="label"><left>4</left><top>222</top><width>236</width><height>64</height><font>font14</font><textcolor>FFFFFFFF</textcolor><align>center</align><aligny>center</aligny><label>[B]$INFO[ListItem.Label][/B]</label><scroll>true</scroll></control>
+</focusedlayout>
+<content>@APPS@</content></control><control type="image"><left>0</left><top>0</top><width>1920</width><height>1080</height><visible>System.IdleTime(120) + !Player.HasMedia</visible><texture colordiffuse="FFFFFFFF">special://skin/fnui/dusk.png</texture></control>
+<control type="label"><left>94</left><top>407</top><width>900</width><height>106</height><visible>System.IdleTime(120) + !Player.HasMedia</visible><font>font60</font><textcolor>FFFFFFFF</textcolor><align>left</align><aligny>center</aligny><label>[B]$INFO[System.Time(hh:mm)][/B]</label></control>
+<control type="label"><left>98</left><top>525</top><width>840</width><height>65</height><visible>System.IdleTime(120) + !Player.HasMedia</visible><font>font32</font><textcolor>FFE4EBF8</textcolor><align>left</align><aligny>center</aligny><label>$INFO[System.Date(mm月dd日)]</label></control>
+</controls></window>

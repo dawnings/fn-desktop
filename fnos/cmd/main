@@ -1,0 +1,124 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+root=${TRIM_APPDEST:?}
+data=${TRIM_PKGVAR:?}
+run=${TRIM_PKGTMP:?}/desktop
+gateway=$root/app.sock
+if [[ -x "$root/fn-shell" ]]; then
+ export FN_DISPLAY_DIR="$run/display" FN_NATIVE="$run/shell.sock"
+fi
+export FN_PLAYER_SOCKET=$run/player.sock
+export KODI_HOME=$run/kodi KODI_BIN_HOME=$root/lib/kodi
+export KODI_DATA=$run/profile KODI_TEMP=$run/log
+export FN_CATALOG=$run/catalog.jsonl FN_SKIN_XML=$KODI_HOME/addons/skin.estuary/xml
+
+mkdir -p "$run" "$data/media"
+chmod 700 "$run"
+exec 9>"$run/control.lock"
+flock -w 5 9
+running(){
+ local pid
+ [[ -f "$run/$1.pid" ]] && read -r pid < "$run/$1.pid" &&
+ [[ $pid =~ ^[1-9][0-9]*$ ]] && [[ "/proc/$pid/exe" -ef "$root/$1" ]]
+}
+stop_one(){
+ local pid
+ if running "$1"; then
+  read -r pid < "$run/$1.pid"
+  kill "$pid" || true
+  for ((i=0;i<100;i++)); do running "$1" || break; sleep .1; done
+  if running "$1"; then return 1; fi
+ fi
+ rm -f "$run/$1.pid"
+}
+start_player(){
+ unset TRIM_API_TOKEN
+ unset WAYLAND_SOCKET
+ export XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-$run}
+ if [[ -s "${TRIM_PKGETC:?}/wayland" ]]; then
+  WAYLAND_DISPLAY=$(cat "$TRIM_PKGETC/wayland")
+  [[ "$WAYLAND_DISPLAY" = /* ]] || return 1
+  export WAYLAND_DISPLAY
+ fi
+ local display=${WAYLAND_DISPLAY:-wayland-0}
+ [[ "$display" = /* ]] || display="$XDG_RUNTIME_DIR/$display"
+ [[ -S "$display" ]] || return 1
+ if [[ -n ${FN_NATIVE:-} ]]; then
+  mkdir -p -m 700 "$FN_DISPLAY_DIR" || return 1
+  if ! running fn-compositor; then
+   rm -f "$FN_DISPLAY_DIR/size"
+   nohup "$root/fn-compositor" >"$run/compositor.log" 2>&1 </dev/null 9>&- &
+   echo "$!" >"$run/fn-compositor.pid"
+  fi
+  for ((i=0;i<100;i++)); do
+   if [[ -s "$FN_DISPLAY_DIR/size" && -S "$FN_DISPLAY_DIR/control" ]] && running fn-compositor; then break; fi
+   sleep .1
+  done
+  [[ -s "$FN_DISPLAY_DIR/size" && -S "$FN_DISPLAY_DIR/kodi" ]] && running fn-compositor || return 1
+  export WAYLAND_DISPLAY="$FN_DISPLAY_DIR/kodi"
+ fi
+ if running lib/kodi/kodi-wayland; then return 0; fi
+ mkdir -p "$run/lib/kodi" "$KODI_TEMP" "$KODI_DATA/userdata"
+ rm -f "$FN_PLAYER_SOCKET"
+ if [[ -f "$root/disable-vaapi" ]]; then export FN_DISABLE_VAAPI=1; fi
+ cat >"$KODI_DATA/userdata/sources.xml" <<XML
+<sources>
+<video><source><name>共享视频</name><path pathversion="1">$data/media/</path></source></video>
+<music><source><name>共享音乐</name><path pathversion="1">$data/media/</path></source></music>
+<pictures><source><name>共享照片</name><path pathversion="1">$data/media/</path></source></pictures>
+</sources>
+XML
+ nohup "$KODI_BIN_HOME/kodi-wayland" --windowing=wayland >"$run/player.log" 2>&1 </dev/null 9>&- &
+ echo "$!" >"$run/lib/kodi/kodi-wayland.pid"
+}
+start_shell(){
+ [[ -n ${FN_NATIVE:-} ]] || return 0
+ running fn-shell && return 0
+ unset TRIM_API_TOKEN
+ for ((i=0;i<160;i++)); do [[ -S "$FN_PLAYER_SOCKET" ]] && break; sleep .1; done
+ export WAYLAND_DISPLAY="$FN_DISPLAY_DIR/desktop" SLINT_BACKEND=${SLINT_BACKEND:-winit-software}
+ nohup "$root/fn-shell" >"$run/shell.log" 2>&1 </dev/null 9>&- &
+ echo "$!" >"$run/fn-shell.pid"
+}
+case ${1:-} in
+start)
+ if ! running controller; then
+  if [[ -S "$gateway" ]]; then rm -f "$gateway"; fi
+  # Materialize only directories and symlinks. Generated skin files stay private.
+  mkdir -p "$KODI_HOME"
+  cp -asn "$root/share/kodi/." "$KODI_HOME/"
+  if [[ -n ${FN_NATIVE:-} ]]; then
+   printf '%s\n' '<window><backgroundcolor>FF000000</backgroundcolor><controls/></window>' >"$FN_SKIN_XML/Home.xml.new"
+   mv -f "$FN_SKIN_XML/Home.xml.new" "$FN_SKIN_XML/Home.xml"
+   for dialog in DialogVolumeBar DialogNotification; do
+    printf '%s\n' '<window type="dialog"><controls/></window>' >"$FN_SKIN_XML/$dialog.xml.new"
+    mv -f "$FN_SKIN_XML/$dialog.xml.new" "$FN_SKIN_XML/$dialog.xml"
+   done
+  fi
+  if [[ -f "$TRIM_PKGETC/tv-origin" ]]; then export FN_TV_ORIGIN="$(cat "$TRIM_PKGETC/tv-origin")"; fi
+  if [[ -f "$TRIM_PKGETC/films.json" ]]; then export FN_FILMS="$TRIM_PKGETC/films.json"; fi
+  nohup "$root/controller" -media "$data/media" -socket "$gateway" -player "$FN_PLAYER_SOCKET" >"$run/controller.log" 2>&1 </dev/null 9>&- &
+  echo "$!" >"$run/controller.pid"
+  for ((i=0;i<100;i++)); do [[ -S "$gateway" ]] && break; sleep .1; done
+ fi
+ if ! running controller || [[ ! -S "$gateway" ]]; then
+  stop_one controller
+  echo '控制器启动失败' >"${TRIM_TEMP_LOGFILE:-$run/error.log}"
+  exit 1
+ fi
+ if start_player; then start_shell; else echo '等待 Wayland 会话' >"$run/player.log"; fi
+ ;;
+stop)
+ stop_one fn-shell
+ stop_one controller
+ stop_one lib/kodi/kodi-wayland
+ stop_one fn-compositor
+ rm -f "$gateway" "$FN_PLAYER_SOCKET" "$FN_CATALOG.sock"
+ ;;
+status)
+ if [[ -n ${FN_NATIVE:-} && -S "$FN_PLAYER_SOCKET" ]];then running fn-compositor && running fn-shell || exit 3;fi
+ running controller && [[ -S "$gateway" ]] || exit 3
+ ;;
+*) exit 2;;
+esac

@@ -1,0 +1,13 @@
+[package]
+name = "fn-shell"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+rustix={version="1",features=["net"]}
+slint = {version="=1.14.1", default-features=false, features=["std","compat-1-2","renderer-software","software-renderer-systemfonts"]}
+image = {version="0.25",default-features=false,features=["png","jpeg","webp"]}
+libc = "0.2"
+serde_json = "1"
+[features]
+window = ["slint/backend-winit-wayland","slint/renderer-femtovg"]

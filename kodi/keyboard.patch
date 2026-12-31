@@ -1,0 +1,25 @@
+--- a/xbmc/interfaces/json-rpc/InputOperations.cpp
++++ b/xbmc/interfaces/json-rpc/InputOperations.cpp
+@@ -7,6 +7,8 @@
+  */
+ 
+ #include "InputOperations.h"
++#include <cstdlib>
++#include "guilib/WindowIDs.h"
+ 
+ #include "ServiceBroker.h"
+ #include "application/ApplicationComponents.h"
+@@ -70,6 +72,13 @@
+     return ACK;
+ 
+   CGUIWindow *window = CServiceBroker::GetGUI()->GetWindowManager().GetWindow(CServiceBroker::GetGUI()->GetWindowManager().GetActiveWindowOrDialog());
++  // The generic keyboard forwards text from the focused key to its editor.
++  if (std::getenv("FN_PLAYER_SOCKET") && (!window || window->GetID() != WINDOW_DIALOG_KEYBOARD))
++  {
++    auto* control = window ? window->GetFocusedControl() : nullptr;
++    if (!control || control->IsDisabled() || control->GetControlType() != CGUIControl::GUICONTROL_EDIT)
++      return FailedToExecute;
++  }
+   if (!window)
+     return ACK;
+ 

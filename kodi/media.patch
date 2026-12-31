@@ -1,0 +1,70 @@
+--- a/xbmc/interfaces/builtins/PlayerBuiltins.cpp
++++ b/xbmc/interfaces/builtins/PlayerBuiltins.cpp
+@@ -7,6 +7,14 @@
+  */
+ 
+ #include "PlayerBuiltins.h"
++#include "utils/JSONVariantParser.h"
++
++#include <cstdlib>
++#include <fstream>
++#include <sys/socket.h>
++#include <sys/un.h>
++#include <unistd.h>
++#include <cstring>
+ 
+ #include "FileItem.h"
+ #include "GUIUserMessages.h"
+@@ -660,6 +668,44 @@
+   return PlayOrQueueMedia(params, true);
+ }
+ 
++// Resolve only IDs exported by the local controller. Never evaluate library
++// names, file paths or stream URLs as skin commands.
++int FnPlay(const std::vector<std::string>& params)
++{
++  const char* path = std::getenv("FN_CATALOG");
++  if (!path || params.size() != 1 || params.front().size() != 64)
++    return -1;
++  std::ifstream file(path);
++  std::string line;
++  while (std::getline(file, line))
++  {
++    if (line.compare(0, 64, params.front()) != 0 || line.size() < 67)
++      continue;
++    CVariant item;
++    if (!CJSONVariantParser::Parse(line.substr(65), item) || !item["file"].isString())
++      return -1;
++    if (item["resolve"].asBoolean())
++    {
++      // Only forward the opaque selection. Network I/O stays off the GUI thread.
++      const auto endpoint = std::string(path) + ".sock";
++      sockaddr_un addr{};
++      if (endpoint.size() >= sizeof(addr.sun_path))
++        return -1;
++      addr.sun_family = AF_UNIX;
++      std::strcpy(addr.sun_path, endpoint.c_str());
++      int fd = socket(AF_UNIX, SOCK_DGRAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
++      if (fd < 0)
++        return -1;
++      auto n = sendto(fd, params.front().data(), 64, MSG_NOSIGNAL,
++                      reinterpret_cast<sockaddr*>(&addr), sizeof(addr));
++      close(fd);
++      return n == 64 ? 0 : -1;
++    }
++    return PlayMedia({item["file"].asString(), "1"});
++  }
++  return -1;
++}
++
+ /*! \brief Queue media in the video or music playlist, according to type of media items. If both audio and video items are contained, queue to video
+  *  playlist. Start playback at requested position if player is not playing.
+  *  \param params The parameters.
+@@ -864,6 +910,7 @@
+            {"playlist.clear",      {"Clear the current playlist", 0, ClearPlaylist}},
+            {"playlist.playoffset", {"Start playing from a particular offset in the playlist", 1, PlayOffset}},
+            {"playercontrol",       {"Control the music or video player", 1, PlayerControl}},
++           {"fnplay",              {"Play a shared desktop item", 1, FnPlay}},
+            {"playmedia",           {"Play the specified media file (or playlist)", 1, PlayMedia}},
+            {"queuemedia",          {"Queue the specified media in video or music playlist", 1, QueueMedia}},
+            {"playwith",            {"Play the selected item with the specified core", 1, PlayWith}},

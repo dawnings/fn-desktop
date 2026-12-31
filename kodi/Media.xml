@@ -1,0 +1,14 @@
+<window id="@ID@"><defaultcontrol>9100</defaultcontrol><backgroundcolor>FF0C1424</backgroundcolor><controls>
+  <control type="label"><left>110</left><top>65</top><width>1400</width><height>90</height><font>font37</font><label>@TITLE@</label></control>
+  <control type="label"><right>110</right><top>65</top><width>340</width><height>90</height><font>font27</font><align>right</align><label>$INFO[System.Time(hh:mm)]</label></control>
+  <control type="image"><left>110</left><top>208</top><width>620</width><height>510</height><aspectratio>keep</aspectratio><texture>$INFO[Container(9100).ListItem.Thumb]</texture></control>
+  <control type="textbox"><left>110</left><top>750</top><width>620</width><height>220</height><font>font14</font><textcolor>FFD0DBEC</textcolor><label>$INFO[Container(9100).ListItem.Property(summary)]</label></control>
+  <control type="list" id="9100"><left>800</left><top>190</top><width>1000</width><height>804</height><onleft>Control.Move(9100,-6)</onleft><onright>Control.Move(9100,6)</onright><onup>9100</onup><ondown>9100</ondown><itemlayout width="1000" height="134">
+   <control type="image"><width>1000</width><height>124</height><texture colordiffuse="FF282A30">colors/white.png</texture></control>
+   <control type="label"><left>32</left><top>10</top><width>920</width><height>58</height><font>font14</font><label>$INFO[ListItem.Label]</label></control>
+   <control type="label"><left>32</left><top>65</top><width>920</width><height>42</height><font>font12</font><textcolor>FFDEEAFF</textcolor><label>$INFO[ListItem.Label2]</label></control>
+   </itemlayout><focusedlayout width="1000" height="134">
+   <control type="image"><width>1000</width><height>124</height><texture colordiffuse="@COLOR@">colors/white.png</texture></control>
+   <control type="label"><left>32</left><top>10</top><width>920</width><height>58</height><font>font14</font><label>$INFO[ListItem.Label]</label></control>
+   <control type="label"><left>32</left><top>65</top><width>920</width><height>42</height><font>font12</font><textcolor>FFDEEAFF</textcolor><label>$INFO[ListItem.Label2]</label></control>
+   </focusedlayout><content>@ROWS@</content></control><control type="label"><left>800</left><top>994</top><width>1000</width><height>52</height><font>font13</font><label>$INFO[Container(9100).CurrentItem] / $INFO[Container(9100).NumItems]    左右翻页</label><visible>Integer.IsGreater(Container(9100).NumItems,6)</visible></control></controls></window>
